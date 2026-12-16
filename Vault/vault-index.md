@@ -33,3 +33,4 @@ tags:
 
 - [[obsidian-vault-setup]]: התקנת סקילי Obsidian והקמת ה-vault (2026-12-15)
 - [[civil-engineering-article]]: מאמר על ההנדסה האזרחית החדשה, מחקר + כתיבה + 3 תמונות (2026-12-15)
+- [[github-setup]]: התקנת gh, התחברות ל-GitHub והעלאת הפרויקט לרפו ציבורי (2026-12-16)
