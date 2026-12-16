@@ -1,0 +1,7 @@
+# לוג החיפושים של חן
+
+כל חיפוש נרשם כאן. לפני חיפוש חדש חן בודקת אם הנושא כבר חופש ב-30 הימים האחרונים.
+
+| תאריך | נושא | שאילתות | משתנה מהר? | קובץ ב-Content | לינק | הערות |
+|-------|------|---------|-------------|-----------------|------|--------|
+| 2026-12-15 | עולם ההנדסה האזרחית החדש: AI, תאומים דיגיטליים/BIM, בנייה חכמה, תפקיד המהנדס (הנושא התחיל כ"עולם ההנדסה החדש" הכללי ומוקד בהנדסה אזרחית באמצע המשימה) | future of engineering AI agents 2026; AI in engineering design manufacturing construction 2026; civil engineering trends 2026 digital twins BIM 3D concrete printing low-carbon robotics drones; ASCE Civil Engineering Source 2026 AI digital twin; WEF 2026 construction innovation; ACEC Redefining the Firm 2026; 2026 construction technology report robotics 3D printing low-carbon | כן (מגמות טכנולוגיה, אימוץ AI) | Content/new-civil-engineering-asce-ai-race.md | https://www.asce.org/publications-and-news/civil-engineering-source/article/2026/10/19/asces-ai-race-positions-civil-engineers-to-embrace-responsible-ai-integration | מקור ראשי: ASCE AI RACE (אוקטובר 2026). משלימים: ACEC Redefining the Firm (מאי 2026), Deloitte 2027 E&C Outlook (נובמבר 2026), ASCE digital twins (נובמבר 2025). פער: אין מקור איכותי על הדפסת בטון 3D ועל בטון דל פחמן. דפי Autodesk ו-ScienceDirect החזירו 403. לא נשמר קובץ על הנדסה כללית. מועמדים לנושא הכללי שנבדקו: IEEE Spectrum "Systems Thinking Is Vital in the Age of AI" (2026-10-28), Pragmatic Engineer (2026-01-06) |

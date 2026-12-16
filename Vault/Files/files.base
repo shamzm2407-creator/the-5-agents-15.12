@@ -1,0 +1,25 @@
+filters:
+  and:
+    - file.hasTag("project-file")
+
+views:
+  - type: table
+    name: "כל הקבצים לפי סוכן"
+    order:
+      - file.name
+      - path
+      - agent
+      - kind
+    groupBy:
+      property: agent
+      direction: ASC
+  - type: table
+    name: "לפי סוג"
+    order:
+      - file.name
+      - path
+      - kind
+      - agent
+    groupBy:
+      property: kind
+      direction: ASC

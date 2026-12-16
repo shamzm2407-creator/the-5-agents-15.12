@@ -1,0 +1,8 @@
+# Meeting Notes — Index
+
+לוג החלטות ועבודה: קובץ אחד לכל נושא, עם Overview, Open Questions ו-Session Log מתוארך.
+
+## Topics
+
+- [[obsidian-vault-setup]] — התקנת סקילי Obsidian, הקמת ה-vault וההוראה הקבועה ב-CLAUDE.md
+- [[civil-engineering-article]] — מאמר "עולם ההנדסה האזרחית החדש": חן → יעל → יובל, עם 3 תמונות
