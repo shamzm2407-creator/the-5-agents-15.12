@@ -9,7 +9,7 @@ tags:
 
 ## Overview
 
-רעיון מסרטון TikTok של @idantech (https://www.tiktok.com/@idantech/video/7712172163616312597): אפליקציה למחשב בשם "מה פספסתי", שלפי היוצר Claude בנה. היא אוספת הודעות וואטסאפ ברקע, מסכמת אותן כל 15 דקות, 30 דקות או שעה, מציגה לוח משימות ומנסחת טיוטות תשובה. המשתמש ביקש גרסה משלנו ל-Windows. הגרסה הראשונה נכתבה ב-`whatsapp-board/` ([[folder-whatsapp-board]]), ועדיין לא הורצה על Windows אמיתי.
+רעיון מסרטון TikTok של @idantech (https://www.tiktok.com/@idantech/video/7712172163616312597): אפליקציה למחשב בשם "מה פספסתי", שלפי היוצר Claude בנה. היא אוספת הודעות וואטסאפ ברקע, מסכמת אותן כל 15 דקות, 30 דקות או שעה, מציגה לוח משימות ומנסחת טיוטות תשובה. המשתמש ביקש גרסה משלנו ל-Windows. הגרסה הראשונה נכתבה ב-`whatsapp-board/` ([[folder-whatsapp-board]]), והיא רצה אצל המשתמש ב-Windows: ההתקנה, קריאת ההתראות והלוח עובדים.
 
 ## Plan
 
@@ -25,7 +25,8 @@ tags:
 
 ## Open Questions
 
-- האם `UserNotificationListener` עובד מ-Python בלי package identity, ומה מופיע בהתראות? ייבדק כשהמשתמש יריץ את `check.bat`.
+- איך נראית התראה מקבוצה (שם הקבוצה ושם השולח), ולפי זה האם `parse_toast` מספיק?
+- הסיכום עם Claude עוד לא נבדק ב-Windows על הודעה אמיתית.
 - אם ההתראות לא מספיקות: האם לקבל את סיכון החסימה של Baileys (מכשיר מקושר, לא רשמי)?
 
 ## Session Log
@@ -46,4 +47,10 @@ tags:
 - **What was done:** נכתבו חמשת שלבי התוכנית ב-`whatsapp-board/`. עברו 11 בדיקות, בדיקת לוח בדפדפן וסיכום אמיתי של Claude על 6 הודעות לדוגמה.
 - **Decisions:** נכתבה כל האפליקציה ולא רק סקריפט הבדיקה, כי המשתמש ביקש את התוכנה. מפענחים את ה-JSON בקוד במקום `--json-schema`, כדי לא להעביר מרכאות דרך `claude.cmd`. נוסף `--safe-mode`.
 - **Notes / Caveats:** קריאת ההתראות וקבצי ה-bat לא נבדקו על Windows. ההנחה היא שהשורה הראשונה בהתראה היא שם השיחה.
+- **Related:** [[folder-whatsapp-board]]
+
+### 2026-12-25 — הרצה ראשונה ב-Windows [wip]
+- **What was done:** המשתמש התקין Python ו-Claude Code והריץ את `check.bat` ואת `start.bat`. התראה אחת מ-WhatsApp זוהתה נכון (שיחה וטקסט), והלוח נפתח בלי שגיאות.
+- **Decisions:** לא קוראים את כל ההתראות של Google Chrome, כדי שהתראות מאתרים אחרים לא יגיעו ל-Claude. משתמשים באפליקציית WhatsApp ל-Windows.
+- **Notes / Caveats:** `UserNotificationListener` עובד מ-Python רגיל בלי package identity. התראה מקבוצה וסיכום אמיתי עוד לא נבדקו.
 - **Related:** [[folder-whatsapp-board]]
