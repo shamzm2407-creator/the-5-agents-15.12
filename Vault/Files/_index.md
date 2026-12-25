@@ -14,6 +14,7 @@
 - [[file-skill-obsidian-vault-workflow]] — סקיל: פרוטוקול קריאה וכתיבה ב-vault
 - [[file-skill-obsidian-markdown]] — סקיל: תחביר Obsidian
 - [[file-skill-obsidian-bases]] — סקיל: קבצי `.base`
+- [[folder-whatsapp-board]] — `whatsapp-board/`, אפליקציית Windows שהופכת התראות WhatsApp ללוח משימות
 
 ### יעל
 - [[file-agent-yael]] — `.claude/agents/yael.md`, ההגדרה שלה
