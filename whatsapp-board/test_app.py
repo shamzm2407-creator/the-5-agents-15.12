@@ -143,6 +143,13 @@ class Server(Base):
         self.assertEqual(self.call("POST", "/api/summarize", "{}")[0], 403)
         self.assertFalse(self.wake.is_set())
 
+    def test_deleted_message_does_not_come_back(self):
+        self.add(key="k1")
+        self.add(key="k2")
+        self.assertEqual(self.call("POST", "/api/message/delete", '{"key":"k1"}', **{"X-Board": "1"})[0], 200)
+        self.assertFalse(self.add(key="k1"))
+        self.assertEqual(self.store.query("SELECT key FROM messages"), [{"key": "k2"}])
+
     def test_actions(self):
         h = {"X-Board": "1"}
         self.assertEqual(self.call("POST", "/api/summarize", "{}", **h)[0], 200)

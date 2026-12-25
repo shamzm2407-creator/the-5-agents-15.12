@@ -85,7 +85,8 @@ function draw(){const s=state.status,g=state.settings;
     return el("section","","",el("h3","",`${name} (${items.length})`),...(items.length?items:[el("p","empty","אין משימות")]))}));
   fill($("waiting"),state.waiting.map(card),"אף אחד לא מחכה לתשובה.");
   fill($("groups"),state.groups.map(card),"אין עדכונים מקבוצות.");
-  fill($("recent"),state.recent.map(m=>el("article","item","",el("b","",m.chat),el("span","meta"," · "+time(m.at)),el("p","",m.body))),"עוד לא נקלטו הודעות.")}
+  fill($("recent"),state.recent.map(m=>el("article","item","",el("b","",m.chat),el("span","meta"," · "+time(m.at)),el("p","",m.body),
+    el("div","row","",btn("מחק הודעה",()=>post("/api/message/delete",{key:m.key}),"quiet")))),"עוד לא נקלטו הודעות.")}
 async function load(){try{const r=await fetch("/api/state");if(!r.ok)throw 0;const t=await r.text();
     if(t!==last||offline){offline=false;last=t;state=JSON.parse(t);draw()}}
   catch{offline=true;$("errors").hidden=false;$("errors").textContent="האפליקציה לא פועלת. הפעילו את start.bat."}}

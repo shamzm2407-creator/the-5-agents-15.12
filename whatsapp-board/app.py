@@ -360,7 +360,7 @@ def board_state(store, status):
         "tasks": tasks,
         "waiting": store.query("SELECT * FROM cards WHERE kind='waiting' ORDER BY urgent DESC, at DESC"),
         "groups": store.query("SELECT * FROM cards WHERE kind='groups' ORDER BY at DESC"),
-        "recent": store.query("SELECT chat, body, at FROM messages ORDER BY at DESC LIMIT 4"),
+        "recent": store.query("SELECT key, chat, body, at FROM messages ORDER BY at DESC LIMIT 4"),
         "messages": count, "settings": store.settings(), "status": dict(status),
     }
 
@@ -372,6 +372,9 @@ def handle_action(store, wake, path, data):
         else:
             done_at = time.time() if data["action"] == "done" else None
             store.execute("UPDATE tasks SET done_at=? WHERE id=?", (done_at, int(data["id"])))
+    elif path == "/api/message/delete":
+        # המזהה נשאר ב-seen, ולכן אותה התראה לא תיקלט שוב.
+        store.execute("DELETE FROM messages WHERE key=?", (str(data["key"]),))
     elif path == "/api/dismiss":
         store.execute("DELETE FROM cards WHERE kind=? AND chat=?", (str(data["kind"]), str(data["chat"])))
     elif path == "/api/settings":
