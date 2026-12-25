@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מה פספסתי</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f0;--card:#fff;--ink:#16211e;--soft:#5b6a65;--line:#d6dedb;--main:#0b6e5b;--on:#fff;--hot:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#111816;--card:#1b2421;--ink:#e8efec;--soft:#a0aeaa;--line:#33403b;--main:#6fd3bb;--on:#08241d;--hot:#ff9a90}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main,header{max-width:1200px;margin:auto;padding:16px 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 10px}h3{font-size:15px;margin:0 0 10px;color:var(--soft)}
+#info{color:var(--soft);margin-inline-end:auto}
+button,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button.main{background:var(--main);color:var(--on);border-color:var(--main)}
+button:disabled{opacity:.6;cursor:default}:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.quiet{border-color:transparent;background:none;color:var(--soft);padding:4px 8px}
+#errors{border:1px solid var(--hot);color:var(--hot);border-radius:8px;padding:10px 14px;margin-bottom:18px;white-space:pre-line}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}.two{display:grid;gap:14px 28px;grid-template-columns:3fr 2fr}
+.cols>*,.two>*{min-width:0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.item p{margin:4px 0}.item b{font-weight:600}.meta{color:var(--soft);font-size:14px}.hot{color:var(--hot);font-weight:600}
+.done b{text-decoration:line-through;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.draft{border-inline-start:3px solid var(--main);padding-inline-start:10px;white-space:pre-wrap}
+.empty{color:var(--soft);margin:0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(460px,92vw);padding:20px}
+dialog label{display:block;margin:14px 0 4px}textarea{width:100%;min-height:110px}
+@media(max-width:900px){.cols{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>מה פספסתי</h1><span id="info" role="status"></span>
+  <button class="main" id="now">סכם עכשיו</button>
+  <button id="pause"></button>
+  <button id="open">הגדרות</button>
+</header>
+<main>
+  <div id="errors" role="alert" hidden></div>
+  <div class="cols" id="cols"></div>
+  <div class="two">
+    <section><h2>מחכים לתשובה</h2><div id="waiting"></div></section>
+    <div><section><h2>מה קרה בקבוצות</h2><div id="groups"></div></section>
+    <section><h2>הודעות אחרונות</h2><div id="recent"></div></section></div>
+  </div>
+</main>
+<dialog id="dialog"><form method="dialog">
+  <h2 style="margin-top:0">הגדרות</h2>
+  <label for="interval">כל כמה זמן לסכם</label>
+  <select id="interval"><option value="15">15 דקות</option><option value="30">30 דקות</option><option value="60">שעה</option></select>
+  <label for="excluded">שיחות שלא לקרוא (שם או חלק משם, אחד בכל שורה)</label>
+  <textarea id="excluded"></textarea>
+  <p class="meta">הודעות משיחות כאלה לא יישמרו ולא יישלחו ל-Claude. מה שכבר נשמר מהן יימחק.</p>
+  <div class="row"><button class="main" id="save">שמור</button><button>ביטול</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id);let state,last="",offline=false;
+// כל הטקסט מהודעות נכנס דרך textContent, ולכן הודעה לא יכולה להזריק HTML ללוח.
+function el(tag,cls,text,...kids){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;e.append(...kids.filter(Boolean));return e}
+function btn(text,fn,cls){const b=el("button",cls,text);b.type="button";b.onclick=()=>fn(b);return b}
+async function post(path,data={}){
+  try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Board":"1"},body:JSON.stringify(data)});if(!r.ok)throw Error(r.status)}
+  catch(e){alert("הפעולה נכשלה ("+e.message+"). ודאו שהאפליקציה פועלת.")}
+  last="";await load()}
+const time=t=>new Date(t*1000).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
+const day=d=>new Date(d+"T00:00").toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"});
+async function copy(text,b){try{await navigator.clipboard.writeText(text);b.textContent="הועתק"}catch{b.textContent="ההעתקה נכשלה"}setTimeout(()=>b.textContent="העתק תשובה",1500)}
+function task(t){const act=a=>()=>post("/api/task",{id:t.id,action:a});
+  return el("article","item"+(t.done_at?" done":""),"",el("b","",t.title),t.detail&&el("p","",t.detail),
+    t.due&&el("p",t.overdue?"hot":"meta",(t.overdue?"באיחור: ":"")+day(t.due)),el("p","meta",t.chat),
+    el("div","row","",t.done_at?btn("החזר",act("undo")):btn("בוצע",act("done")),btn("מחק",act("delete"),"quiet")))}
+function card(c){return el("article","item","",el("b","",c.chat),c.urgent?el("span","hot"," · דחוף"):null,el("p","",c.summary),
+  c.draft&&el("p","draft",c.draft),el("div","row","",c.draft&&btn("העתק תשובה",b=>copy(c.draft,b)),btn("הסר",()=>post("/api/dismiss",{kind:c.kind,chat:c.chat}),"quiet")))}
+const fill=(node,items,empty)=>node.replaceChildren(...(items.length?items:[el("p","empty",empty)]));
+function draw(){const s=state.status,g=state.settings;
+  $("info").textContent=s.busy?"Claude מסכם עכשיו…":g.paused?"בהשהיה: לא נאספות הודעות":
+    `${state.messages.pending} הודעות מחכות לסיכום`+(s.last?` · סוכם ב-${time(s.last)}`:"")+(s.next?` · הבא ב-${time(s.next)}`:"");
+  $("now").disabled=s.busy;$("pause").textContent=g.paused?"המשך":"השהה";
+  const errors=[s.collector&&"קריאת ההתראות נכשלה: "+s.collector,s.summary&&"הסיכום האחרון נכשל, ההודעות נשמרו לניסיון הבא: "+s.summary].filter(Boolean);
+  $("errors").hidden=!errors.length;$("errors").textContent=errors.join("\n");
+  $("cols").replaceChildren(...[["today","היום"],["week","השבוע"],["later","בהמשך או בלי תאריך"],["done","בוצע"]].map(([k,name])=>{
+    const items=state.tasks.filter(t=>t.bucket===k).map(task);
+    return el("section","","",el("h3","",`${name} (${items.length})`),...(items.length?items:[el("p","empty","אין משימות")]))}));
+  fill($("waiting"),state.waiting.map(card),"אף אחד לא מחכה לתשובה.");
+  fill($("groups"),state.groups.map(card),"אין עדכונים מקבוצות.");
+  fill($("recent"),state.recent.map(m=>el("article","item","",el("b","",m.chat),el("span","meta"," · "+time(m.at)),el("p","",m.body),
+    el("div","row","",btn("מחק הודעה",()=>post("/api/message/delete",{key:m.key}),"quiet")))),"עוד לא נקלטו הודעות.")}
+async function load(){try{const r=await fetch("/api/state");if(!r.ok)throw 0;const t=await r.text();
+    if(t!==last||offline){offline=false;last=t;state=JSON.parse(t);draw()}}
+  catch{offline=true;$("errors").hidden=false;$("errors").textContent="האפליקציה לא פועלת. הפעילו את start.bat."}}
+$("now").onclick=()=>post("/api/summarize");
+$("pause").onclick=()=>post("/api/settings",{paused:!state.settings.paused});
+$("open").onclick=()=>{$("interval").value=state.settings.interval;$("excluded").value=state.settings.excluded.join("\n");$("dialog").showModal()};
+$("save").onclick=()=>post("/api/settings",{interval:+$("interval").value,excluded:$("excluded").value.split("\n")});
+load();setInterval(load,3000);
+</script>
+</body>
+</html>
