@@ -1,11 +1,13 @@
 import asyncio
 import http.client
 import json
+import tempfile
 import threading
 import time
 import types
 import unittest
 from datetime import date, datetime
+from pathlib import Path
 from unittest import mock
 
 import app
@@ -52,6 +54,17 @@ class Toasts(unittest.TestCase):
         with mock.patch.dict("sys.modules", {"winrt.windows.ui.notifications": fake}):
             self.assertEqual(asyncio.run(app.read_toasts(Listener())),
                              [(1, 5.0, "WhatsApp", ["דנה"]), (1, 5.0, "", [])])
+
+
+class FindClaude(unittest.TestCase):
+    def test_finds_install_missing_from_path(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch("app.shutil.which", return_value=None), \
+                mock.patch("app.Path.home", return_value=Path(home)):
+            self.assertIsNone(app.find_claude())
+            exe = Path(home, ".local/bin/claude.exe")
+            exe.parent.mkdir(parents=True)
+            exe.touch()
+            self.assertEqual(app.find_claude(), str(exe))
 
 
 class Storage(Base):

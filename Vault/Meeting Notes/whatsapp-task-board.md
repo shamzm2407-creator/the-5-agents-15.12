@@ -54,3 +54,8 @@ tags:
 - **Decisions:** לא קוראים את כל ההתראות של Google Chrome, כדי שהתראות מאתרים אחרים לא יגיעו ל-Claude. משתמשים באפליקציית WhatsApp ל-Windows.
 - **Notes / Caveats:** `UserNotificationListener` עובד מ-Python רגיל בלי package identity. התראה מקבוצה וסיכום אמיתי עוד לא נבדקו.
 - **Related:** [[folder-whatsapp-board]]
+
+### 2026-12-25 — תיקון: Claude לא נמצא ב-PATH [wip]
+- **What was done:** הסיכום נכשל אצל המשתמש כי ההתקנה של Claude Code לא נמצאה ב-PATH. האפליקציה מחפשת עכשיו גם בתיקיות ההתקנה הרגילות, ושעת הסיכום מתעדכנת רק אם באמת סוכמו הודעות.
+- **Notes / Caveats:** התיקון עוד לא אומת ב-Windows.
+- **Related:** [[folder-whatsapp-board]]

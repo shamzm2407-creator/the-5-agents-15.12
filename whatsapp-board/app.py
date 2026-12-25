@@ -271,10 +271,20 @@ def parse_result(text, chats):
     }
 
 
+def find_claude():
+    """מחפש את claude ב-PATH, ואז במקומות ההתקנה הרגילים: ההתקנה לא תמיד מעדכנת את PATH."""
+    places = [Path.home() / ".local/bin/claude.exe"]
+    if os.environ.get("APPDATA"):
+        places.append(Path(os.environ["APPDATA"]) / "npm/claude.cmd")
+    if os.environ.get("LOCALAPPDATA"):
+        places.append(Path(os.environ["LOCALAPPDATA"]) / "Microsoft/WinGet/Links/claude.exe")
+    return shutil.which("claude") or next((str(p) for p in places if p.is_file()), None)
+
+
 def ask_claude(prompt):
-    exe = shutil.which("claude")
+    exe = find_claude()
     if not exe:
-        raise RuntimeError("Claude Code לא מותקן, או שהפקודה claude לא נמצאת ב-PATH.")
+        raise RuntimeError("Claude Code לא נמצא במחשב. מתקינים אותו ומתחברים לפי README.md.")
     # בלי מפתח API בסביבה, הקריאה משתמשת במנוי של המשתמש ולא מחויבת בנפרד.
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
     # --tools "" : ל-Claude אין כלים, ולכן הודעה זדונית לא יכולה להפעיל שום דבר במחשב.
@@ -318,8 +328,9 @@ def summary_loop(store, status, wake):
             continue
         status["busy"] = True
         try:
-            summarize(store)
-            status.update(summary="", last=time.time())
+            if summarize(store):
+                status["last"] = time.time()
+            status["summary"] = ""
         except Exception as e:  # ההודעות נשארות בתור וינסו שוב בסיכום הבא
             log.exception("summary")
             status["summary"] = str(e) or type(e).__name__
